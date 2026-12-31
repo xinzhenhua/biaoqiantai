@@ -1,0 +1,138 @@
+{
+  "scrapedAt": "2026-12-31T04:27:49.778Z",
+  "province": "陕西",
+  "from": "2026-12-17",
+  "to": "2026-12-31",
+  "notices": 2601,
+  "chances": 55,
+  "feeds": [
+    {
+      "label": "采购意向",
+      "stage": "intent",
+      "requests": 341,
+      "scanned": 828,
+      "note": "有 8 条挤在 15 分钟窗口里没拆开"
+    },
+    {
+      "label": "采购公告",
+      "stage": "tender",
+      "requests": 479,
+      "scanned": 1197,
+      "note": "有 16 条挤在 15 分钟窗口里没拆开"
+    },
+    {
+      "label": "更正公告",
+      "stage": "correction",
+      "requests": 169,
+      "scanned": 377,
+      "note": "ok"
+    },
+    {
+      "label": "采购前公示",
+      "stage": "preview",
+      "requests": 51,
+      "scanned": 144,
+      "note": "ok"
+    }
+  ],
+  "sources": [
+    {
+      "name": "陕西省政府采购网",
+      "url": "https://www.ccgp-shaanxi.gov.cn/",
+      "ok": true,
+      "status": 200,
+      "note": "列表接口，2026-12-17 至 2026-12-31"
+    },
+    {
+      "name": "甘肃政府采购网",
+      "url": "https://www.ccgp-gansu.gov.cn/",
+      "ok": false,
+      "status": 418,
+      "note": "列表页没有放开"
+    },
+    {
+      "name": "甘肃省公共资源交易网",
+      "url": "https://ggzyjy.gansu.gov.cn/",
+      "ok": false,
+      "status": 412,
+      "note": "列表页没有放开"
+    },
+    {
+      "name": "青海省政府采购网",
+      "url": "http://www.ccgp-qinghai.gov.cn/",
+      "ok": false,
+      "status": 405,
+      "note": "列表页没有放开"
+    },
+    {
+      "name": "宁夏政府采购网",
+      "url": "http://www.ccgp-ningxia.gov.cn/",
+      "ok": false,
+      "status": 0,
+      "note": "Error"
+    },
+    {
+      "name": "新疆政府采购网",
+      "url": "http://www.ccgp-xinjiang.gov.cn/",
+      "ok": false,
+      "status": 405,
+      "note": "列表页没有放开"
+    },
+    {
+      "name": "河南省政府采购网",
+      "url": "http://www.ccgp-henan.gov.cn/",
+      "ok": false,
+      "status": 0,
+      "note": "Error"
+    },
+    {
+      "name": "河北省政府采购网",
+      "url": "http://www.ccgp-hebei.gov.cn/",
+      "ok": false,
+      "status": 403,
+      "note": "列表页没有放开"
+    },
+    {
+      "name": "山西省政府采购网",
+      "url": "http://www.ccgp-shanxi.gov.cn/",
+      "ok": false,
+      "status": 0,
+      "note": "Error"
+    },
+    {
+      "name": "湖北省政府采购网",
+      "url": "http://www.ccgp-hubei.gov.cn/",
+      "ok": false,
+      "status": 0,
+      "note": "Error"
+    },
+    {
+      "name": "重庆市政府采购网",
+      "url": "https://www.ccgp-chongqing.gov.cn/",
+      "ok": false,
+      "status": 0,
+      "note": "Error"
+    },
+    {
+      "name": "四川政府采购网",
+      "url": "http://www.ccgp-sichuan.gov.cn/",
+      "ok": false,
+      "status": 0,
+      "note": "Error"
+    },
+    {
+      "name": "内蒙古自治区政府采购网",
+      "url": "https://www.ccgp-neimenggu.gov.cn/",
+      "ok": false,
+      "status": 405,
+      "note": "列表页没有放开"
+    },
+    {
+      "name": "陕西省公共资源交易中心",
+      "url": "https://www.sxggzyjy.cn/",
+      "ok": false,
+      "status": 0,
+      "note": "Error"
+    }
+  ]
+}

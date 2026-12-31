@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "scan": "node --experimental-strip-types src/scan.ts"
+    "scan": "node src/scrape.mjs"
   },
   "engines": {
     "node": ">=22"

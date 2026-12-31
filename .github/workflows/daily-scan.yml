@@ -3,12 +3,10 @@ name: daily-scan
 on:
   workflow_dispatch:
   schedule:
-    # 每个工作日北京时间 08:00
     - cron: "0 0 * * 1-5"
 
 permissions:
-  contents: read
-  issues: write
+  contents: write
 
 jobs:
   scan:
@@ -18,11 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Scan
-        run: node --experimental-strip-types src/scan.ts
-      - name: Open briefing issue
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Scrape list pages
+        run: node src/scrape.mjs
+      - name: Commit data
         run: |
-          title="标前简报 $(date -u +%F)"
-          gh issue create --title "$title" --body-file out/latest.md
+          git config user.name "biaoqiantai"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "更新陕西公告"
+          git push

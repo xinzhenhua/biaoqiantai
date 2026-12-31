@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>标前台</title>
+    <link rel="stylesheet" href="assets/app.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <p class="mark">西北采购</p>
+        <h1>标前台</h1>
+      </div>
+      <p class="lead" id="lead">正在读取抓取结果。</p>
+    </header>
+    <section class="sources" id="sources"></section>
+    <section class="toolbar">
+      <label class="check"><input id="only" type="checkbox" checked /> 只看机会</label>
+      <div class="stages" id="stages"></div>
+      <input id="q" type="search" placeholder="搜项目、医院、区县" />
+    </section>
+    <p class="count" id="count"></p>
+    <main id="list"></main>
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>
