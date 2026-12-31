@@ -1,8 +1,9 @@
 import { execFile } from "node:child_process";
 import crypto from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
 import { classify } from "./match.js";
+import { pullNational } from "./ggzy.mjs";
 
 const execFileAsync = promisify(execFile);
 const PEM = `-----BEGIN PUBLIC KEY-----
@@ -19,22 +20,6 @@ const FEEDS = [
   { stage: "tender", noticeType: "001011,001012,001013,001014,001016,001019", label: "采购公告" },
   { stage: "correction", noticeType: "001031,001032", label: "更正公告" },
   { stage: "preview", noticeType: "001051,00105F,001059", label: "采购前公示" },
-];
-
-const OTHERS = [
-  ["甘肃政府采购网", "https://www.ccgp-gansu.gov.cn/"],
-  ["甘肃省公共资源交易网", "https://ggzyjy.gansu.gov.cn/"],
-  ["青海省政府采购网", "http://www.ccgp-qinghai.gov.cn/"],
-  ["宁夏政府采购网", "http://www.ccgp-ningxia.gov.cn/"],
-  ["新疆政府采购网", "http://www.ccgp-xinjiang.gov.cn/"],
-  ["河南省政府采购网", "http://www.ccgp-henan.gov.cn/"],
-  ["河北省政府采购网", "http://www.ccgp-hebei.gov.cn/"],
-  ["山西省政府采购网", "http://www.ccgp-shanxi.gov.cn/"],
-  ["湖北省政府采购网", "http://www.ccgp-hubei.gov.cn/"],
-  ["重庆市政府采购网", "https://www.ccgp-chongqing.gov.cn/"],
-  ["四川政府采购网", "http://www.ccgp-sichuan.gov.cn/"],
-  ["内蒙古自治区政府采购网", "https://www.ccgp-neimenggu.gov.cn/"],
-  ["陕西省公共资源交易中心", "https://www.sxggzyjy.cn/"],
 ];
 
 function todayISO() {
@@ -58,6 +43,37 @@ async function curl(url, headers) {
   const args = ["-sL", "--connect-timeout", "20", "--max-time", "30", "-A", "Mozilla/5.0", "-w", "\n%{http_code}"];
   for (const [key, value] of Object.entries(headers)) args.push("-H", `${key}: ${value}`);
   args.push(url);
+  const { stdout } = await execFileAsync("curl", args, { maxBuffer: 20 * 1024 * 1024 });
+  const text = stdout.trimEnd();
+  const cut = text.lastIndexOf("\n");
+  const body = cut === -1 ? text : text.slice(0, cut);
+  const status = Number(cut === -1 ? "0" : text.slice(cut + 1));
+  return { status, body };
+}
+
+async function curlPost(url, form) {
+  const args = [
+    "-sS",
+    "--connect-timeout",
+    "20",
+    "--max-time",
+    "45",
+    "-A",
+    "Mozilla/5.0",
+    "-H",
+    "Content-Type: application/x-www-form-urlencoded",
+    "-H",
+    "Referer: https://www.ggzy.gov.cn/deal/dealList.html",
+    "-H",
+    "Origin: https://www.ggzy.gov.cn",
+    "-H",
+    "X-Pass-Token:",
+    "--data",
+    new URLSearchParams(form).toString(),
+    "-w",
+    "\n%{http_code}",
+    url,
+  ];
   const { stdout } = await execFileAsync("curl", args, { maxBuffer: 20 * 1024 * 1024 });
   const text = stdout.trimEnd();
   const cut = text.lastIndexOf("\n");
@@ -259,51 +275,92 @@ async function probe(name, url) {
     const { status, body } = await curl(url, { Accept: "text/html" });
     const snippet = body.slice(0, 180);
     const blocked = /拦截|Forbidden|频繁访问|405|GeoBL|访问被/.test(snippet) || status >= 400 || status === 0;
-    return { name, url, ok: status >= 200 && status < 400 && !blocked, status, note: blocked ? "列表页没有放开" : "首页有回应，列表结构还没接" };
+    return { name, url, ok: status >= 200 && status < 400 && !blocked, status, note: blocked ? "省站从境外没有放开" : "首页有回应" };
   } catch (error) {
     return { name, url, ok: false, status: 0, note: error instanceof Error ? error.name : "失败" };
   }
 }
 
-const today = todayISO();
-const cutoff = addDays(today, -14);
-const start = Date.parse(`${cutoff}T00:00:00+08:00`);
-const end = Date.now();
-const all = [];
-const feeds = [];
-for (const feed of FEEDS) {
-  const result = await pullFeed(feed, start, end);
-  all.push(...result.items);
-  feeds.push({
-    label: feed.label,
-    stage: feed.stage,
-    requests: result.requests,
-    scanned: result.scanned,
-    note: result.note,
-  });
+function titleKey(title) {
+  return String(title || "").replace(/\s+/g, "");
 }
 
-const seen = new Set();
-const notices = [];
-for (const item of all) {
-  if (seen.has(item.id)) continue;
-  seen.add(item.id);
+const today = todayISO();
+const cutoff = addDays(today, -14);
+const ggzyOnly = process.argv.includes("--ggzy-only");
+let notices = [];
+let feeds = [];
+let from = cutoff;
+let to = today;
+
+if (ggzyOnly) {
+  notices = JSON.parse(readFileSync("data/notices.json", "utf8")).filter((item) => item.source !== "全国公共资源交易平台");
+  const old = JSON.parse(readFileSync("data/meta.json", "utf8"));
+  feeds = old.feeds || [];
+  from = old.from || cutoff;
+  to = old.to || today;
+} else {
+  const start = Date.parse(`${cutoff}T00:00:00+08:00`);
+  const end = Date.now();
+  const all = [];
+  for (const feed of FEEDS) {
+    const result = await pullFeed(feed, start, end);
+    all.push(...result.items);
+    feeds.push({
+      label: feed.label,
+      stage: feed.stage,
+      requests: result.requests,
+      scanned: result.scanned,
+      note: result.note,
+    });
+  }
+  const seen = new Set();
+  for (const item of all) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    notices.push(item);
+  }
+}
+
+const national = await pullNational(curlPost);
+const have = new Set(notices.map((item) => titleKey(item.title)));
+let added = 0;
+for (const item of national.items) {
+  const key = titleKey(item.title);
+  if (!key || have.has(key)) continue;
+  have.add(key);
   notices.push(item);
+  added += 1;
+}
+for (const item of notices) {
+  const judged = classify(item.title);
+  item.chance = judged.chance;
+  item.reason = judged.reason;
 }
 notices.sort((a, b) => (a.published < b.published ? 1 : -1));
 
+const blockedNote = await probe("甘肃省政府采购网", "https://www.ccgp-gansu.gov.cn/");
 const sources = [
-  { name: "陕西省政府采购网", url: `${SITE}/`, ok: true, status: 200, note: `列表接口，${cutoff} 至 ${today}` },
-  ...(await Promise.all(OTHERS.map(([name, url]) => probe(name, url)))),
+  { name: "陕西省政府采购网", url: `${SITE}/`, ok: true, status: 200, note: `近 14 天全量列表，${from} 至 ${to}` },
+  ...national.stats,
+  {
+    name: "其他省政府采购网",
+    url: "https://www.ccgp-gansu.gov.cn/",
+    ok: false,
+    status: blockedNote.status,
+    note: "省站从这台境外机器打不开。外省公告改由全国公共资源交易平台的省平台搜索补上，不是再去撞首页",
+  },
 ];
 
+const nationalChances = national.items.filter((item) => item.chance).length;
 const meta = {
   scrapedAt: new Date().toISOString(),
-  province: "陕西",
-  from: cutoff,
-  to: today,
+  province: "西北五省",
+  from,
+  to,
   notices: notices.length,
   chances: notices.filter((item) => item.chance).length,
+  lead: `陕西政府采购网仍是 ${from} 至 ${to} 的全量意向、公示、采购公告和更正。甘肃、青海、宁夏、新疆的省站从境外打不开，外省走全国公共资源交易平台的省平台搜索：近一月、政府采购、采购/资审公告，关键词是医共体、HRP、运营管理、多院区、县域、数据平台。这次全国平台写入 ${added} 条，其中算机会的 ${nationalChances} 条。这个平台没有单独的采购意向栏目。`,
   feeds,
   sources,
 };
@@ -311,4 +368,4 @@ const meta = {
 mkdirSync("data", { recursive: true });
 writeFileSync("data/notices.json", JSON.stringify(notices));
 writeFileSync("data/meta.json", JSON.stringify(meta, null, 2));
-console.log(JSON.stringify({ notices: meta.notices, chances: meta.chances, feeds }, null, 2));
+console.log(JSON.stringify({ notices: meta.notices, chances: meta.chances, added, stopped: national.stopped, sources: sources.map((s) => [s.name, s.note]) }, null, 2));

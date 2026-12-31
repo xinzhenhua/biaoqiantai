@@ -1,10 +1,11 @@
 {
-  "scrapedAt": "2026-12-31T04:27:49.778Z",
-  "province": "陕西",
+  "scrapedAt": "2026-12-31T05:08:39.817Z",
+  "province": "西北五省",
   "from": "2026-12-17",
   "to": "2026-12-31",
-  "notices": 2601,
-  "chances": 55,
+  "notices": 2683,
+  "chances": 76,
+  "lead": "陕西政府采购网仍是 2026-12-17 至 2026-12-31 的全量意向、公示、采购公告和更正。甘肃、青海、宁夏、新疆的省站从境外打不开，外省走全国公共资源交易平台的省平台搜索：近一月、政府采购、采购/资审公告，关键词是医共体、HRP、运营管理、多院区、县域、数据平台。全国平台写入 82 条，其中算机会的 20 条。这个平台没有单独的采购意向栏目。宁夏近一月、近三月的采购公告都是空的。",
   "feeds": [
     {
       "label": "采购意向",
@@ -41,98 +42,54 @@
       "url": "https://www.ccgp-shaanxi.gov.cn/",
       "ok": true,
       "status": 200,
-      "note": "列表接口，2026-12-17 至 2026-12-31"
+      "note": "近 14 天全量列表，2026-12-17 至 2026-12-31"
     },
     {
-      "name": "甘肃政府采购网",
+      "name": "全国平台·陕西",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=610000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，六个关键词 9 条",
+      "requests": 8
+    },
+    {
+      "name": "全国平台·甘肃",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=620000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，六个关键词 13 条",
+      "requests": 11
+    },
+    {
+      "name": "全国平台·青海",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=630000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，六个关键词 13 条",
+      "requests": 10
+    },
+    {
+      "name": "全国平台·宁夏",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=640000",
+      "ok": false,
+      "status": 200,
+      "note": "近一月、近三月都没有这条省的政府采购采购公告。省站从境外打不开，全国平台这边也是空的",
+      "requests": 7
+    },
+    {
+      "name": "全国平台·新疆",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=650000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，六个关键词 47 条",
+      "requests": 17
+    },
+    {
+      "name": "其他省政府采购网",
       "url": "https://www.ccgp-gansu.gov.cn/",
       "ok": false,
       "status": 418,
-      "note": "列表页没有放开"
-    },
-    {
-      "name": "甘肃省公共资源交易网",
-      "url": "https://ggzyjy.gansu.gov.cn/",
-      "ok": false,
-      "status": 412,
-      "note": "列表页没有放开"
-    },
-    {
-      "name": "青海省政府采购网",
-      "url": "http://www.ccgp-qinghai.gov.cn/",
-      "ok": false,
-      "status": 405,
-      "note": "列表页没有放开"
-    },
-    {
-      "name": "宁夏政府采购网",
-      "url": "http://www.ccgp-ningxia.gov.cn/",
-      "ok": false,
-      "status": 0,
-      "note": "Error"
-    },
-    {
-      "name": "新疆政府采购网",
-      "url": "http://www.ccgp-xinjiang.gov.cn/",
-      "ok": false,
-      "status": 405,
-      "note": "列表页没有放开"
-    },
-    {
-      "name": "河南省政府采购网",
-      "url": "http://www.ccgp-henan.gov.cn/",
-      "ok": false,
-      "status": 0,
-      "note": "Error"
-    },
-    {
-      "name": "河北省政府采购网",
-      "url": "http://www.ccgp-hebei.gov.cn/",
-      "ok": false,
-      "status": 403,
-      "note": "列表页没有放开"
-    },
-    {
-      "name": "山西省政府采购网",
-      "url": "http://www.ccgp-shanxi.gov.cn/",
-      "ok": false,
-      "status": 0,
-      "note": "Error"
-    },
-    {
-      "name": "湖北省政府采购网",
-      "url": "http://www.ccgp-hubei.gov.cn/",
-      "ok": false,
-      "status": 0,
-      "note": "Error"
-    },
-    {
-      "name": "重庆市政府采购网",
-      "url": "https://www.ccgp-chongqing.gov.cn/",
-      "ok": false,
-      "status": 0,
-      "note": "Error"
-    },
-    {
-      "name": "四川政府采购网",
-      "url": "http://www.ccgp-sichuan.gov.cn/",
-      "ok": false,
-      "status": 0,
-      "note": "Error"
-    },
-    {
-      "name": "内蒙古自治区政府采购网",
-      "url": "https://www.ccgp-neimenggu.gov.cn/",
-      "ok": false,
-      "status": 405,
-      "note": "列表页没有放开"
-    },
-    {
-      "name": "陕西省公共资源交易中心",
-      "url": "https://www.sxggzyjy.cn/",
-      "ok": false,
-      "status": 0,
-      "note": "Error"
+      "note": "省站从这台境外机器打不开。外省公告改由全国公共资源交易平台的省平台搜索补上，不是再去撞首页"
     }
   ]
 }

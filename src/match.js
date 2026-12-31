@@ -16,9 +16,35 @@ const PRODUCT = [
   "信息化",
   "信息系统",
   "软件",
+  "多院区",
+  "运营管理",
+  "县域",
 ];
 
-const NOISE = ["救护车", "腹腔镜", "磁共振", "心电", "医用气体", "医疗废物", "灭菌", "食堂", "餐饮", "电梯", "空调", "消防", "被服", "物业", "污水", "眼科设备", "教学设备"];
+const SOFT_WORDS = new Set([
+  "HRP",
+  "ERP",
+  "业务财务",
+  "数据平台",
+  "集成平台",
+  "智慧医院",
+  "智慧医疗",
+  "HIS",
+  "EMR",
+  "电子病历",
+  "医院信息系统",
+  "数字化医院",
+  "全面预算",
+  "多院区",
+  "信息化",
+  "信息系统",
+  "软件",
+]);
+
+const HARD = /设备|耗材|饮片|保洁|物业|废物|消防|后勤|冷藏|体检车|保养|维修|污水|电梯|食堂|餐饮|救护车|腹腔镜|灭菌|试剂|被服|空调|磁共振|心电|教学设备|眼科/;
+const SOFT_RE = /信息化|信息系统|软件|数智|智慧|数据平台|互联互通|一张网|云资源|审方|系统建设|系统升级|系统购置|HRP|HIS|EMR|电子病历/;
+
+export const SEARCH_WORDS = ["医共体", "HRP", "运营管理", "多院区", "县域", "数据平台"];
 
 function hits(text, words) {
   const lower = text.toLowerCase();
@@ -28,10 +54,16 @@ function hits(text, words) {
 export function classify(title) {
   const text = String(title || "").replace(/工业和信息化部/g, "");
   const found = hits(text, PRODUCT);
-  const noise = hits(text, NOISE);
-  const software = found.filter((word) => !["医共体"].includes(word));
-  if (!found.length || (noise.length && software.length === 0)) {
-    return { chance: false, reason: noise.length ? "设备或后勤，不是软件项目" : "标题里没有信息化或管理系统", tags: [] };
+  if (!found.length) return { chance: false, reason: "标题里没有信息化或管理系统", tags: [] };
+  const specific = found.filter((word) => SOFT_WORDS.has(word));
+  const soft = specific.length > 0 || SOFT_RE.test(text);
+  if (HARD.test(text) && !soft) return { chance: false, reason: "设备或后勤，不是软件项目", tags: found };
+  if (!soft) {
+    return {
+      chance: false,
+      reason: found.includes("医共体") ? "医共体项目，但标题不是信息化或系统" : "只有“县域”或“运营管理”，看不出医院信息化",
+      tags: found,
+    };
   }
   return { chance: true, reason: `命中 ${found.slice(0, 3).join("、")}`, tags: found };
 }
