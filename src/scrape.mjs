@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
 import { classify } from "./match.js";
 import { pullNational } from "./ggzy.mjs";
+import { attachContacts } from "./contact.js";
 
 const execFileAsync = promisify(execFile);
 const PEM = `-----BEGIN PUBLIC KEY-----
@@ -80,6 +81,12 @@ async function curlPost(url, form) {
   const body = cut === -1 ? text : text.slice(0, cut);
   const status = Number(cut === -1 ? "0" : text.slice(cut + 1));
   return { status, body };
+}
+
+async function fetchHtml(url) {
+  const { status, body } = await curl(url, { Accept: "text/html", Referer: "https://www.ggzy.gov.cn/" });
+  if (status >= 400) return "";
+  return body;
 }
 
 function shanghai(ms) {
@@ -366,6 +373,8 @@ const meta = {
 };
 
 mkdirSync("data", { recursive: true });
+const contacts = await attachContacts(notices, fetchHtml);
+console.log("contacts", contacts);
 writeFileSync("data/notices.json", JSON.stringify(notices));
 writeFileSync("data/meta.json", JSON.stringify(meta, null, 2));
 console.log(JSON.stringify({ notices: meta.notices, chances: meta.chances, added, stopped: national.stopped, sources: sources.map((s) => [s.name, s.note]) }, null, 2));

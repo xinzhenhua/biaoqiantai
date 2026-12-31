@@ -34,6 +34,25 @@ function renderSources(meta) {
   document.querySelector("#lead").textContent = meta.lead;
 }
 
+function contactLine(item) {
+  const text = item.contact || (item.stage === "intent" ? "采购意向不写电话，等正式公告" : "公告没写联系方式");
+  const el = document.createElement("p");
+  el.className = "who";
+  const url = (text.match(/https?:\/\/\S+/) || [])[0];
+  if (!url) {
+    el.textContent = text;
+    return el;
+  }
+  el.append(text.slice(0, text.indexOf(url)));
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  link.textContent = "打开原文";
+  el.append(link);
+  return el;
+}
+
 function line(tag, className, text) {
   const el = document.createElement(tag);
   el.className = className;
@@ -47,7 +66,7 @@ function render() {
     .filter((item) => (onlyEl.checked ? item.chance : true))
     .filter((item) => (stage === "all" ? true : item.stage === stage))
     .filter((item) => (place === "all" ? true : item.province === place))
-    .filter((item) => !q || `${item.title}${item.buyer}${item.region}${item.summary}`.includes(q))
+    .filter((item) => !q || `${item.title}${item.buyer}${item.region}${item.summary}${item.contact || ""}`.includes(q))
     .sort((a, b) => RANK[b.stage] - RANK[a.stage] || (a.published < b.published ? 1 : -1));
   document.querySelector("#count").textContent = `当前 ${rows.length} 条`;
   if (!rows.length) {
@@ -73,6 +92,7 @@ function render() {
         line("p", "meta", `${STAGE[item.stage] || item.stage} · ${placeText || "地区未写"} · ${who}${money ? " · " + money : ""} · ${item.published}${when}`),
         line("p", "why", item.reason),
       );
+      if (item.chance || item.contact) article.append(contactLine(item));
       if (item.summary) article.append(line("p", "sum", item.summary));
       return article;
     }),
