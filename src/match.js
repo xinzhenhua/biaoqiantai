@@ -55,6 +55,9 @@ export function classify(title) {
   const text = String(title || "").replace(/工业和信息化部/g, "");
   const found = hits(text, PRODUCT);
   if (!found.length) return { chance: false, reason: "标题里没有信息化或管理系统", tags: [] };
+  if (/维保/.test(text) || (/运维|运行维护|维护服务|维护项目/.test(text) && !/运维管理系统|运维管理平台/.test(text))) {
+    return { chance: false, reason: "维保类，已排除", tags: found };
+  }
   const specific = found.filter((word) => SOFT_WORDS.has(word));
   const soft = specific.length > 0 || SOFT_RE.test(text);
   if (HARD.test(text) && !soft) return { chance: false, reason: "设备或后勤，不是软件项目", tags: found };
