@@ -1,0 +1,11 @@
+{
+  "name": "biaoqiantai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "scan": "node --experimental-strip-types src/scan.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

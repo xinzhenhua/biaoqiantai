@@ -1,0 +1,28 @@
+name: daily-scan
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每个工作日北京时间 08:00
+    - cron: "0 0 * * 1-5"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scan
+        run: node --experimental-strip-types src/scan.ts
+      - name: Open briefing issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="标前简报 $(date -u +%F)"
+          gh issue create --title "$title" --body-file out/latest.md
