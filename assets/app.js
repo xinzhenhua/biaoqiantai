@@ -1,4 +1,4 @@
-import { MAP } from "./map.js";
+import { MAP } from "./map.js?v=20270102c";
 
 const NAV = [
   ["desk", "台面"],
@@ -248,7 +248,7 @@ function renderDesk() {
   const stats = el("div", "stats");
   for (const [n, label] of [
     [open.length, "今天该处理"],
-    [early, "意向和预告"],
+    [early, "调研和意向"],
     [soon, "五日内截止"],
     [unknown.length, "截止日未核"],
   ]) {
@@ -259,7 +259,7 @@ function renderDesk() {
   main.append(stats);
   const now = el("section");
   now.id = "today";
-  now.append(el("h2", "section-title", "今天先处理"), el("p", "note", province === "all" ? "二次招标和废标后再来的用底色标出，排在前面。" : `现在只看${province}。再点一次地图取消。`));
+  now.append(el("h2", "section-title", "今天先处理"), el("p", "note", province === "all" ? "排序按阶段，不按金额。调研和意向压在正式招标前面。二次招标和废标后再来的用红线标出。" : `已切到${province}，列表已更新。再点一次该省取消。`));
   const list = el("div");
   if (!open.length) list.append(el("p", "note", province === "all" ? "眼下没有还开着的命中线索。" : `${province}眼下没有还开着的命中线索。`));
   else for (const row of open) list.append(leadArticle(row.item, today));

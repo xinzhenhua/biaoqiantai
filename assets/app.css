@@ -1,12 +1,13 @@
 :root {
-  --bg: #efe8dc;
-  --surface: #f7f3ea;
-  --ink: #1b1714;
-  --muted: #6d645b;
-  --line: #ddd4c6;
-  --cinnabar: #9d2c22;
-  --soft: #f3e4df;
-  --pine: #234237;
+  --bg: #f4f4f4;
+  --surface: #ffffff;
+  --ink: #111111;
+  --muted: #6f6f6f;
+  --line: #e6e6e6;
+  --cinnabar: #111111;
+  --soft: #f2f2f2;
+  --pine: #111111;
+  --accent: #b42318;
   color: var(--ink);
   background: var(--bg);
   font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
@@ -20,12 +21,12 @@ button { cursor: pointer; }
 a { color: var(--cinnabar); }
 h1, h2, h3, .serif { font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif; }
 .num { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--cinnabar); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .wrap { max-width: 72rem; margin: 0 auto; padding-left: 1rem; padding-right: 1rem; }
 .bar { background: var(--surface); border-bottom: 1px solid var(--line); }
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: 1rem; padding-bottom: 1rem; }
-.eyebrow { margin: 0; color: var(--cinnabar); font-size: 12px; letter-spacing: 0.18em; }
+.eyebrow { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: 0.22em; }
 h1 { margin: 0; font-size: 1.875rem; font-weight: 600; }
 .sub { margin: 0.25rem 0 0; max-width: 36rem; color: var(--muted); font-size: 0.875rem; }
 .nav { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.75rem; }
@@ -62,10 +63,11 @@ h1 { margin: 0; font-size: 1.875rem; font-weight: 600; }
 
 .instrument { position: relative; margin-bottom: 12px; border: 1px solid var(--line); background: var(--surface); }
 .land { width: 100%; height: auto; display: block; }
-.land .country { fill: #e6ddd0; stroke: #cfc3b2; stroke-width: 1; }
-.land .prov { fill: #f6ebe6; stroke: #c4a099; stroke-width: 1.1; cursor: pointer; }
-.land .prov.dim { fill: #ebe4d8; stroke: #ddd4c6; }
-.land .prov.is-on { fill: #9d2c22; stroke: #1b1714; stroke-width: 2.2; }
+.land .country { fill: #fafafa; stroke: #d4d4d4; stroke-width: 1; }
+.land .prov { fill: #ffffff; stroke: #111111; stroke-width: 1; cursor: pointer; }
+.land .prov.dim { fill: #f3f3f3; stroke: #cfcfcf; }
+.land .prov.is-on { fill: #111111; stroke: #111111; stroke-width: 2; }
+.station.on { background: #ffffff; color: #111111; border-radius: 999px; box-shadow: 0 0 0 1px #111; }
 .station {
   position: absolute;
   left: var(--x);
@@ -78,17 +80,17 @@ h1 { margin: 0; font-size: 1.875rem; font-weight: 600; }
   letter-spacing: 0.08em;
   color: var(--ink);
 }
-.station.on { background: var(--ink); color: var(--surface); border-radius: 999px; }
+.station.on { background: #ffffff; color: #111111; border-radius: 999px; box-shadow: 0 0 0 1px #111111; }
 .jump { margin: 0 0 16px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
 .jump.flash, #today.flash { animation: wash 0.8s ease; }
-.lead.heat { background: #f8efe8; box-shadow: inset 3px 0 0 var(--cinnabar); padding-left: 12px; }
-.lead.heat-strong { background: #f6d9d4; }
+.lead.heat { background: #fafafa; box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px; }
+.lead.heat-strong { background: #f7ecea; }
 .stamp { display: inline-flex; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 0.125rem; padding: 0.125rem 0.5rem; font-size: 0.75rem; font-weight: 500; }
-.stamp.hot { border-color: var(--cinnabar); background: var(--soft); color: var(--cinnabar); }
-.stamp.strong { background: var(--cinnabar); color: var(--surface); border-color: var(--cinnabar); }
+.stamp.hot { border-color: var(--accent); background: #fff; color: var(--accent); }
+.stamp.strong { background: var(--accent); color: #fff; border-color: var(--accent); }
 
 @keyframes wash {
-  0% { background: #f3e4df; }
+  0% { background: #ececec; }
   100% { background: var(--surface); }
 }
 
@@ -125,6 +127,9 @@ textarea.field { min-height: 6rem; width: 100%; }
 .checkline input { margin-top: 0.25rem; width: 1rem; height: 1rem; }
 .hospital { border-top: 1px solid var(--line); padding: 1rem 0; }
 
+@media (max-width: 640px) {
+  #scan { width: 100%; }
+}
 @media (min-width: 640px) {
   .stats { grid-template-columns: repeat(4, 1fr); }
   .grid.two { grid-template-columns: 1fr 1fr; }
