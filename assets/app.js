@@ -1,4 +1,4 @@
-import { MAP } from "./map.js?v=20270102f";
+import { MAP } from "./map.js?v=20270102g";
 
 const NAV = [
   ["desk", "台面"],
@@ -90,7 +90,7 @@ let notices = [];
 let meta = null;
 let selected = null;
 let onlyOpen = true;
-let showNoise = false;
+let onlyChance = localStorage.getItem("biao-only-chance") !== "0";
 let stage = "all";
 let province = "all";
 let query = "";
@@ -219,10 +219,56 @@ function chances() {
   return notices.filter((item) => item.chance);
 }
 
+function hay(item) {
+  return `${item.title || ""}${item.buyer || ""}${item.region || ""}${item.contact || ""}${item.summary || ""}`;
+}
+
+function inScope(item) {
+  return province === "all" || item.province === province;
+}
+
+function matched() {
+  const scoped = notices.filter(inScope);
+  if (onlyChance) {
+    const rows = scoped.filter((item) => item.chance);
+    return query ? rows.filter((item) => hay(item).includes(query)) : rows;
+  }
+  if (!query) return [];
+  return scoped.filter((item) => hay(item).includes(query));
+}
+
 function placeCounts() {
   const counts = Object.fromEntries(PLACES.map((name) => [name, 0]));
-  for (const item of chances()) if (counts[item.province] != null) counts[item.province] += 1;
-  return { all: chances().length, counts };
+  const rows = onlyChance || !query ? chances() : notices.filter((item) => hay(item).includes(query));
+  for (const item of rows) if (counts[item.province] != null) counts[item.province] += 1;
+  return { all: rows.length, counts };
+}
+
+function searchNote() {
+  if (!onlyChance && !query) return "只看机会已关掉。输入行业或关键词，才会在全部公告里搜。医院信息化之外的也能对上。";
+  if (!onlyChance) return `正在全部公告里搜「${query}」。再点「全部公告」回到只看机会。`;
+  return province === "all" ? "排序按阶段，不按金额。调研和意向压在正式招标前面。二次招标和废标后再来的用红线标出。" : `已切到${province}，列表已更新。再点一次该省取消。`;
+}
+
+function emptyNote() {
+  if (!onlyChance && !query) return "先输入要搜的词。不输入的话，几千条公告会铺满这一页。";
+  if (!onlyChance) return `全部公告里没有「${query}」。换个词，或点「全部公告」回到只看机会。`;
+  return province === "all" ? "眼下没有还开着的命中线索。" : `${province}眼下没有还开着的命中线索。`;
+}
+
+function setOnlyChance(next) {
+  onlyChance = next;
+  localStorage.setItem("biao-only-chance", next ? "1" : "0");
+  renderDesk();
+  if (view === "leads") renderLeads();
+}
+
+function chanceSwitch() {
+  const button = el("button", onlyChance ? "btn ink" : "btn line", onlyChance ? "只看机会" : "全部公告");
+  button.type = "button";
+  button.title = onlyChance ? "现在只显示医院信息化机会。点一下可以搜其他行业。" : "现在搜全部公告。点一下回到只看机会。";
+  button.addEventListener("click", () => setOnlyChance(!onlyChance));
+  return button;
 }
 
 function heatOf(title) {
@@ -252,6 +298,7 @@ function show(name) {
   selected = null;
   for (const button of nav.children) button.setAttribute("aria-current", button.dataset.view === name ? "page" : "false");
   for (const id of NAV.map(([key]) => key)) document.querySelector(`#view-${id}`).hidden = id !== name;
+  if (name === "desk") renderDesk();
   if (name === "leads") renderLeads();
 }
 
@@ -331,9 +378,7 @@ function selectPlace(name) {
 
 function renderDesk() {
   const today = todayISO();
-  const rows = chances()
-    .filter((item) => province === "all" || item.province === province)
-    .map((item) => ({ item, win: windowOf(item, today) }));
+  const rows = matched().map((item) => ({ item, win: windowOf(item, today) }));
   const open = rows.filter((row) => row.win === "open").sort(byHeat);
   const unknown = rows.filter((row) => row.win === "unknown").sort(byHeat);
   const closed = rows.filter((row) => row.win === "closed").sort(byHeat);
@@ -362,6 +407,22 @@ function renderDesk() {
     tally.append(button);
   }
   root.append(tally);
+  const bar = el("div", "toolbar");
+  const input = el("input", "field");
+  input.placeholder = onlyChance ? "在机会里找医院、医共体、HRP" : "搜其他行业，例如电梯、食堂、CT";
+  input.value = query;
+  input.id = "find";
+  input.addEventListener("input", () => {
+    query = input.value.trim();
+    renderDesk();
+    const next = document.querySelector("#find");
+    if (next) {
+      next.focus();
+      next.setSelectionRange(next.value.length, next.value.length);
+    }
+  });
+  bar.append(input, chanceSwitch());
+  root.append(bar);
   const where = province === "all" ? "全部省份" : province;
   const jump = el("p", "jump", `${where} · 列表已更新 · 今天 ${open.length} 条${heatN ? `，二次或废标 ${heatN} 条` : ""}`);
   jump.id = "jump";
@@ -382,13 +443,15 @@ function renderDesk() {
   main.append(stats);
   const now = el("section");
   now.id = "today";
-  now.append(el("h2", "section-title", "今天先处理"), el("p", "note", province === "all" ? "排序按阶段，不按金额。调研和意向压在正式招标前面。二次招标和废标后再来的用红线标出。" : `已切到${province}，列表已更新。再点一次该省取消。`));
+  now.append(el("h2", "section-title", onlyChance ? "今天先处理" : "搜索结果"), el("p", "note", searchNote()));
   const list = el("div");
-  if (!open.length) list.append(el("p", "note", province === "all" ? "眼下没有还开着的命中线索。" : `${province}眼下没有还开着的命中线索。`));
-  else for (const row of open) list.append(leadArticle(row.item, today));
+  const shown = onlyChance ? open : rows.slice(0, 40);
+  if (!shown.length) list.append(el("p", "note", emptyNote()));
+  else for (const row of shown) list.append(leadArticle(row.item, today, !onlyChance && row.win === "closed"));
+  if (!onlyChance && rows.length > 40) list.append(el("p", "note", `对上 ${rows.length} 条，这里先显示 40 条。到线索页可以继续翻。`));
   now.append(list);
   main.append(now);
-  if (unknown.length) {
+  if (onlyChance && unknown.length) {
     const box = el("section");
     box.append(el("h2", "section-title", "先打开原文"), el("p", "note", "词是对的，但截止日没摘到。没核对之前不要出差。"));
     const hold = el("div");
@@ -396,7 +459,7 @@ function renderDesk() {
     box.append(hold);
     main.append(box);
   }
-  if (closed.length) {
+  if (onlyChance && closed.length) {
     const box = el("section");
     box.append(el("h2", "serif", "报名已过，当案例"));
     const hold = el("div");
@@ -448,17 +511,14 @@ function addDays(iso, days) {
 function renderLeads() {
   const today = todayISO();
   const root = document.querySelector("#view-leads");
-  const rows = notices
-    .filter((item) => (showNoise ? true : item.chance))
+  const rows = matched()
     .filter((item) => (stage === "all" ? true : item.stage === stage))
-    .filter((item) => (province === "all" ? true : item.province === province))
     .filter((item) => (onlyOpen ? windowOf(item, today) !== "closed" : true))
-    .filter((item) => !query || `${item.title}${item.buyer}${item.region}${item.contact || ""}`.includes(query))
     .sort((a, b) => heatOf(b.title).level - heatOf(a.title).level || RANK[b.stage] - RANK[a.stage] || (a.published < b.published ? 1 : -1));
   root.replaceChildren();
   const filters = el("div", "filters");
   const input = el("input", "field");
-  input.placeholder = "医院、医共体、HRP";
+  input.placeholder = onlyChance ? "在机会里找医院、医共体、HRP" : "搜其他行业，例如电梯、食堂、CT";
   input.value = query;
   input.addEventListener("input", () => {
     query = input.value.trim();
@@ -474,15 +534,15 @@ function renderLeads() {
     renderLeads();
     if (view === "desk") renderDesk();
   }));
-  filters.append(chips([["open", "还来得及跟"], ["noise", "看降噪"]], onlyOpen ? "open" : showNoise ? "noise" : "", (id) => {
-    if (id === "open") onlyOpen = !onlyOpen;
-    if (id === "noise") showNoise = !showNoise;
+  filters.append(chanceSwitch());
+  filters.append(chips([["open", "还来得及跟"]], onlyOpen ? "open" : "", () => {
+    onlyOpen = !onlyOpen;
     renderLeads();
   }, true));
   root.append(filters);
   const split = el("div", "split");
   const list = el("div");
-  if (!rows.length) list.append(el("p", "note", "这组条件下没有线索。关掉「还来得及跟」，或打开「看降噪」。"));
+  if (!rows.length) list.append(el("p", "note", emptyNote()));
   for (const item of rows.slice(0, 80)) {
     const button = el("button", selected === item.id ? "pick on" : "pick");
     button.type = "button";
@@ -526,7 +586,7 @@ function chips(items, current, onPick, multi) {
   for (const [id, label] of items) {
     const button = el("button", "chip", label);
     button.type = "button";
-    const on = multi ? (id === "open" ? onlyOpen : id === "noise" ? showNoise : false) : current === id;
+    const on = multi ? id === "open" && onlyOpen : current === id;
     if (on) button.classList.add("on");
     button.addEventListener("click", () => onPick(id));
     box.append(button);
