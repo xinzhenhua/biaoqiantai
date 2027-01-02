@@ -1,4 +1,4 @@
-import { MAP } from "./map.js?v=20270102g";
+import { MAP } from "./map.js?v=20270102h";
 
 const NAV = [
   ["desk", "台面"],
@@ -237,6 +237,13 @@ function matched() {
   return scoped.filter((item) => hay(item).includes(query));
 }
 
+function searchHits() {
+  const primary = matched();
+  if (primary.length || !query || !onlyChance) return { rows: primary, widened: false };
+  const wider = notices.filter((item) => inScope(item) && hay(item).includes(query));
+  return { rows: wider, widened: wider.length > 0 };
+}
+
 function placeCounts() {
   const counts = Object.fromEntries(PLACES.map((name) => [name, 0]));
   const rows = onlyChance || !query ? chances() : notices.filter((item) => hay(item).includes(query));
@@ -259,6 +266,11 @@ function emptyNote() {
 function setOnlyChance(next) {
   onlyChance = next;
   localStorage.setItem("biao-only-chance", next ? "1" : "0");
+  const only = document.querySelector("#only");
+  if (only) {
+    only.textContent = onlyChance ? "只看机会" : "全部公告";
+    only.className = onlyChance ? "btn ink" : "btn line";
+  }
   renderDesk();
   if (view === "leads") renderLeads();
 }
@@ -376,8 +388,27 @@ function selectPlace(name) {
   if (view === "leads") renderLeads();
 }
 
+function renderSearch(root, today) {
+  const found = searchHits();
+  const rows = found.rows.slice().sort((a, b) => (a.published < b.published ? 1 : -1));
+  root.replaceChildren();
+  const head = el("section");
+  head.id = "today";
+  head.append(el("h2", "section-title", `搜到 ${rows.length} 条`));
+  head.append(el("p", "note", found.widened ? `机会里没有「${query}」。下面是全部公告里对上的，不全是医院信息化。` : onlyChance ? `只在机会里搜「${query}」。要看其他行业，点「只看机会」关掉。` : `在全部公告里搜「${query}」。`));
+  if (!rows.length) head.append(el("p", "note", "没有对上的公告。换个词再搜。"));
+  for (const item of rows.slice(0, 50)) head.append(leadArticle(item, today, windowOf(item, today) === "closed"));
+  if (rows.length > 50) head.append(el("p", "note", `对上 ${rows.length} 条，这里先显示 50 条。`));
+  root.append(head);
+}
+
 function renderDesk() {
   const today = todayISO();
+  const root = document.querySelector("#view-desk");
+  if (query) {
+    renderSearch(root, today);
+    return;
+  }
   const rows = matched().map((item) => ({ item, win: windowOf(item, today) }));
   const open = rows.filter((row) => row.win === "open").sort(byHeat);
   const unknown = rows.filter((row) => row.win === "unknown").sort(byHeat);
@@ -388,7 +419,6 @@ function renderDesk() {
     return day >= today && day <= addDays(today, 5);
   }).length;
   const heatN = rows.filter((row) => heatOf(row.item.title).level).length;
-  const root = document.querySelector("#view-desk");
   root.replaceChildren();
   root.append(renderMap());
   const totals = placeCounts();
@@ -407,22 +437,6 @@ function renderDesk() {
     tally.append(button);
   }
   root.append(tally);
-  const bar = el("div", "toolbar");
-  const input = el("input", "field");
-  input.placeholder = onlyChance ? "在机会里找医院、医共体、HRP" : "搜其他行业，例如电梯、食堂、CT";
-  input.value = query;
-  input.id = "find";
-  input.addEventListener("input", () => {
-    query = input.value.trim();
-    renderDesk();
-    const next = document.querySelector("#find");
-    if (next) {
-      next.focus();
-      next.setSelectionRange(next.value.length, next.value.length);
-    }
-  });
-  bar.append(input, chanceSwitch());
-  root.append(bar);
   const where = province === "all" ? "全部省份" : province;
   const jump = el("p", "jump", `${where} · 列表已更新 · 今天 ${open.length} 条${heatN ? `，二次或废标 ${heatN} 条` : ""}`);
   jump.id = "jump";
@@ -522,6 +536,7 @@ function renderLeads() {
   input.value = query;
   input.addEventListener("input", () => {
     query = input.value.trim();
+    if (find.value !== input.value) find.value = input.value;
     renderLeads();
   });
   filters.append(el("label", "", "在台账里找"), input);
@@ -873,6 +888,18 @@ function scan(button) {
 }
 
 document.querySelector("#scan").addEventListener("click", (event) => scan(event.currentTarget));
+const find = document.querySelector("#find");
+document.querySelector("#search").addEventListener("submit", (event) => {
+  event.preventDefault();
+  query = find.value.trim();
+  show("desk");
+});
+find.addEventListener("input", () => {
+  query = find.value.trim();
+  if (view !== "desk") show("desk");
+  else renderDesk();
+});
+document.querySelector("#only").addEventListener("click", () => setOnlyChance(!onlyChance));
 
 for (const [id, label] of NAV) {
   const button = el("button", "", label);

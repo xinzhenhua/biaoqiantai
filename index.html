@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>标前台</title>
-    <link rel="stylesheet" href="assets/app.css?v=20270102g" />
+    <link rel="stylesheet" href="assets/app.css?v=20270102h" />
   </head>
   <body>
     <header class="bar">
@@ -14,7 +14,14 @@
           <h1>标前台</h1>
           <p class="sub">医院电子系统、医共体和多单位 ERP 的线索台。先处理调研和意向，再看招标。</p>
         </div>
-        <button id="scan" class="btn primary" type="button">立即巡检</button>
+        <div class="tools">
+          <form id="search" class="search" role="search">
+            <input id="find" class="field" type="search" placeholder="搜索公告，回车出结果" autocomplete="off" />
+            <button class="btn ink" type="submit">搜索</button>
+            <button id="only" class="btn ink" type="button">只看机会</button>
+          </form>
+          <button id="scan" class="btn primary" type="button">立即巡检</button>
+        </div>
       </div>
       <nav class="wrap nav" id="nav"></nav>
     </header>
@@ -27,6 +34,6 @@
       <section id="view-hospitals" hidden></section>
       <section id="view-qual" hidden></section>
     </main>
-    <script type="module" src="assets/app.js?v=20270102g"></script>
+    <script type="module" src="assets/app.js?v=20270102h"></script>
   </body>
 </html>
