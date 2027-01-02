@@ -184,14 +184,17 @@ async function pullFeed(feed, start, end) {
 }
 
 function textOf(html) {
-  return String(html || "")
+  const text = String(html || "")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
+    .replace(/[#.][\w-]+\s*\{[^}]*\}/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&/g, "&")
     .replace(/\s+/g, " ")
     .trim();
+  if (/#noticeArea|line-height|font-family/.test(text)) return "";
+  return text;
 }
 
 function intentRows(html) {

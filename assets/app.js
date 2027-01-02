@@ -2,7 +2,7 @@ const STAGE = {
   intent: "采购意向",
   preview: "采购前公示",
   tender: "采购公告",
-  correction: "更正",
+  correction: "公告更正",
 };
 
 const RANK = { intent: 4, preview: 3, tender: 2, correction: 1 };
@@ -15,6 +15,13 @@ const qEl = document.querySelector("#q");
 let stage = "all";
 let place = "all";
 let notices = [];
+
+function readableSummary(text) {
+  const summary = String(text || "").replace(/\s+/g, " ").trim();
+  if (!summary) return "";
+  if (/#noticeArea|line-height|font-family|\{[^}]{8,}\}/.test(summary)) return "";
+  return summary;
+}
 
 function yuan(n) {
   if (n == null) return "";
@@ -69,6 +76,11 @@ function render() {
     .filter((item) => !q || `${item.title}${item.buyer}${item.region}${item.summary}${item.contact || ""}`.includes(q))
     .sort((a, b) => RANK[b.stage] - RANK[a.stage] || (a.published < b.published ? 1 : -1));
   document.querySelector("#count").textContent = `当前 ${rows.length} 条`;
+  const hint =
+    stage === "correction"
+      ? "公告更正不是新项目。已经发出的采购公告改了截止时间、预算或需求，才单独列在这里。"
+      : "";
+  document.querySelector("#hint").textContent = hint;
   if (!rows.length) {
     listEl.replaceChildren(line("p", "empty", "这组条件下没有公告。"));
     return;
@@ -90,10 +102,11 @@ function render() {
       article.append(
         heading,
         line("p", "meta", `${STAGE[item.stage] || item.stage} · ${placeText || "地区未写"} · ${who}${money ? " · " + money : ""} · ${item.published}${when}`),
-        line("p", "why", item.reason),
+        line("p", "why", item.stage === "correction" ? `这是公告更正，不是新项目。${item.reason}` : item.reason),
       );
       if (item.chance || item.contact) article.append(contactLine(item));
-      if (item.summary) article.append(line("p", "sum", item.summary));
+      const summary = readableSummary(item.summary);
+      if (summary) article.append(line("p", "sum", summary));
       return article;
     }),
   );
