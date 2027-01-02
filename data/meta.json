@@ -1,11 +1,11 @@
 {
-  "scrapedAt": "2027-01-02T06:10:31.808Z",
-  "province": "西北五省和邻省",
+  "scrapedAt": "2027-01-02T06:38:16.072Z",
+  "province": "全国31个省级行政区",
   "from": "2026-12-18",
   "to": "2027-01-01",
-  "notices": 3338,
-  "chances": 95,
-  "lead": "陕西仍是近 14 天全量。甘肃、青海、宁夏、新疆，以及河南、河北、山西、湖北、重庆、四川、内蒙古，省站从境外打不开，走全国公共资源交易平台近一月采购公告。这次邻省写入 176 条，其中算机会的 32 条。全国平台没有单独的采购意向栏目。",
+  "notices": 4082,
+  "chances": 146,
+  "lead": "陕西仍是近 14 天全量。其余省份的省站从境外打不开，近一月采购公告改从全国公共资源交易平台按省搜索。关键词是医共体、HRP、运营管理、多院区、县域、数据平台、财务、物资。这次新补 19 省写入 744 条，其中算机会的 52 条。全国平台没有单独的采购意向栏目。",
   "feeds": [
     {
       "label": "采购意向",
@@ -146,6 +146,158 @@
       "status": 200,
       "note": "近一月采购/资审公告，六个关键词 9 条",
       "requests": 6
+    },
+    {
+      "name": "全国平台·北京",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=110000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 20 条",
+      "requests": 8
+    },
+    {
+      "name": "全国平台·天津",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=120000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 5 条",
+      "requests": 8
+    },
+    {
+      "name": "全国平台·辽宁",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=210000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 32 条",
+      "requests": 8
+    },
+    {
+      "name": "全国平台·吉林",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=220000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 21 条",
+      "requests": 8
+    },
+    {
+      "name": "全国平台·黑龙江",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=230000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 33 条",
+      "requests": 9
+    },
+    {
+      "name": "全国平台·上海",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=310000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 25 条",
+      "requests": 9
+    },
+    {
+      "name": "全国平台·江苏",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=320000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 70 条",
+      "requests": 10
+    },
+    {
+      "name": "全国平台·浙江",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=330000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 88 条",
+      "requests": 11
+    },
+    {
+      "name": "全国平台·安徽",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=340000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 44 条",
+      "requests": 8
+    },
+    {
+      "name": "全国平台·福建",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=350000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 27 条",
+      "requests": 8
+    },
+    {
+      "name": "全国平台·江西",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=360000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 62 条",
+      "requests": 10
+    },
+    {
+      "name": "全国平台·山东",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=370000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 61 条",
+      "requests": 9
+    },
+    {
+      "name": "全国平台·湖南",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=430000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 44 条",
+      "requests": 9
+    },
+    {
+      "name": "全国平台·广东",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=440000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 43 条",
+      "requests": 9
+    },
+    {
+      "name": "全国平台·广西",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=450000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 52 条",
+      "requests": 9
+    },
+    {
+      "name": "全国平台·海南",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=460000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 6 条",
+      "requests": 8
+    },
+    {
+      "name": "全国平台·贵州",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=520000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 47 条",
+      "requests": 9
+    },
+    {
+      "name": "全国平台·云南",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=530000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 50 条",
+      "requests": 9
+    },
+    {
+      "name": "全国平台·西藏",
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=540000",
+      "ok": true,
+      "status": 200,
+      "note": "近一月采购/资审公告，八个关键词 43 条；物资 共 3 页，只取了前 2 页",
+      "requests": 9
     }
   ]
 }

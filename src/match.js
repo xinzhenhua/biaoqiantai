@@ -19,6 +19,8 @@ const PRODUCT = [
   "多院区",
   "运营管理",
   "县域",
+  "财务",
+  "物资",
 ];
 
 const SOFT_WORDS = new Set([
@@ -42,9 +44,9 @@ const SOFT_WORDS = new Set([
 ]);
 
 const HARD = /设备|耗材|饮片|保洁|物业|废物|消防|后勤|冷藏|体检车|保养|维修|污水|电梯|食堂|餐饮|救护车|腹腔镜|灭菌|试剂|被服|空调|磁共振|心电|教学设备|眼科/;
-const SOFT_RE = /信息化|信息系统|软件|数智|智慧|数据平台|互联互通|一张网|云资源|审方|系统建设|系统升级|系统购置|HRP|HIS|EMR|电子病历/;
+const SOFT_RE = /信息化|信息系统|软件|数智|智慧|数据平台|互联互通|一张网|云资源|审方|系统建设|系统升级|系统购置|HRP|HIS|EMR|电子病历|财务管理|物资管理/;
 
-export const SEARCH_WORDS = ["医共体", "HRP", "运营管理", "多院区", "县域", "数据平台"];
+export const SEARCH_WORDS = ["医共体", "HRP", "运营管理", "多院区", "县域", "数据平台", "财务", "物资"];
 
 function hits(text, words) {
   const lower = text.toLowerCase();
