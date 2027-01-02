@@ -1,4 +1,4 @@
-import { MAP } from "./map.js?v=20270102i";
+import { MAP } from "./map.js?v=20270102j";
 
 const NAV = [
   ["desk", "台面"],
@@ -215,8 +215,20 @@ function actionOf(item) {
   return "已经发招标。先核对截止时间，再决定要不要投。";
 }
 
+function isChance(item) {
+  const title = String(item.title || "").toLowerCase();
+  const words = allWords();
+  const hit = (word) => word.text && title.includes(String(word.text).toLowerCase());
+  if (words.some((word) => word.on && word.exclude && hit(word))) return false;
+  if (words.some((word) => word.mine && word.on && !word.exclude && hit(word))) return true;
+  if (!item.chance) return false;
+  const built = words.filter((word) => !word.mine && !word.exclude && hit(word));
+  if (built.length && built.every((word) => !word.on)) return false;
+  return true;
+}
+
 function chances() {
-  return notices.filter((item) => item.chance);
+  return notices.filter(isChance);
 }
 
 function hay(item) {
@@ -230,7 +242,7 @@ function inScope(item) {
 function matched() {
   const scoped = notices.filter(inScope);
   if (onlyChance) {
-    const rows = scoped.filter((item) => item.chance);
+    const rows = scoped.filter(isChance);
     return query ? rows.filter((item) => hay(item).includes(query)) : rows;
   }
   if (!query) return [];
@@ -707,13 +719,16 @@ function sourceForm() {
 
 function renderWords() {
   const root = document.querySelector("#view-words");
-  root.replaceChildren(el("h2", "page-title", "词库"), el("p", "note", "点词可以停用或启用。自加的词可以改字、可以删。数字是当前公告标题里命中的条数。停用只影响这台浏览器。"));
+  root.replaceChildren(el("h2", "page-title", "词库"), el("p", "note", "词后面第一个数字是标题命中条数。这些公告如果本来就是机会，总数不会再加一遍。只有写着「新计入」的，机会总数才会变多。勾成排除的，会从机会里拿掉。"));
   for (const pack of [...new Set(allWords().map((word) => word.pack))]) {
     root.append(el("h3", "kicker", pack));
     const box = el("div", "chips");
     for (const word of allWords().filter((item) => item.pack === pack)) {
-      const n = notices.filter((item) => item.title.toLowerCase().includes(word.text.toLowerCase())).length;
-      const button = el("button", word.on ? "chip on" : "chip", `${word.on ? "" : "已停 "}${word.text}  ${n}`);
+      const hits = notices.filter((item) => item.title.toLowerCase().includes(word.text.toLowerCase()));
+      const added = word.exclude ? 0 : hits.filter((item) => isChance(item) && !item.chance).length;
+      const removed = word.exclude && word.on ? hits.filter((item) => item.chance).length : 0;
+      const mark = word.mine ? (removed ? ` · 从机会拿掉 ${removed}` : added ? ` · 新计入 ${added}` : hits.length ? " · 本来就在机会里" : "") : "";
+      const button = el("button", word.on ? "chip on" : "chip", `${word.on ? "" : "已停 "}${word.text}  ${hits.length}${mark}`);
       button.type = "button";
       button.addEventListener("click", () => {
         if (word.mine) {
@@ -722,6 +737,7 @@ function renderWords() {
         } else desk.wordOff = word.on ? [...desk.wordOff, word.id] : desk.wordOff.filter((id) => id !== word.id);
         saveDesk();
         renderWords();
+        renderDesk();
       });
       box.append(button);
       if (word.mine) {
@@ -734,6 +750,7 @@ function renderWords() {
           desk.extraWords = desk.extraWords.map((item) => (item.id === word.id ? word : item));
           saveDesk();
           renderWords();
+          renderDesk();
         });
         const remove = el("button", "chip", "删");
         remove.type = "button";
@@ -741,6 +758,7 @@ function renderWords() {
           desk.extraWords = desk.extraWords.filter((item) => item.id !== word.id);
           saveDesk();
           renderWords();
+          renderDesk();
         });
         box.append(edit, remove);
       }
@@ -768,6 +786,7 @@ function renderWords() {
     desk.extraWords.push({ id: uid(), pack: pack.value.trim() || "自定", text: value, exclude: box.checked, on: true, mine: true });
     saveDesk();
     renderWords();
+    renderDesk();
   });
   root.append(form);
 }
