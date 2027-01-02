@@ -1,4 +1,4 @@
-import { MAP } from "./map.js?v=20270102e";
+import { MAP } from "./map.js?v=20270102f";
 
 const NAV = [
   ["desk", "台面"],
@@ -95,6 +95,86 @@ let stage = "all";
 let province = "all";
 let query = "";
 const qualOn = JSON.parse(localStorage.getItem("biao-qual") || "{}");
+const desk = loadDesk();
+
+function loadDesk() {
+  const empty = { wordOff: [], extraWords: [], sourceOff: [], sourceGone: [], sourceEdits: {}, extraSources: [], hospitalGone: [], hospitalEdits: {}, extraHospitals: [] };
+  try {
+    return { ...empty, ...JSON.parse(localStorage.getItem("biao-desk") || "{}") };
+  } catch {
+    return empty;
+  }
+}
+
+function saveDesk() {
+  localStorage.setItem("biao-desk", JSON.stringify(desk));
+}
+
+function uid() {
+  return Math.random().toString(36).slice(2, 8);
+}
+
+function allWords() {
+  const built = [];
+  for (const [pack, words] of WORDS) {
+    for (const text of words) {
+      const id = `${pack}:${text}`;
+      built.push({ id, pack, text, exclude: pack === "排除", on: !desk.wordOff.includes(id), mine: false });
+    }
+  }
+  return [...built, ...desk.extraWords];
+}
+
+function allSources() {
+  const built = SOURCES.map(([layer, name, region, url, note]) => {
+    const edit = desk.sourceEdits[name] || {};
+    return {
+      id: name,
+      layer: edit.layer || layer,
+      name: edit.name || name,
+      region: edit.region ?? region,
+      url: edit.url ?? url,
+      note: edit.note ?? note,
+      on: !desk.sourceOff.includes(name),
+      mine: false,
+    };
+  }).filter((source) => !desk.sourceGone.includes(source.id));
+  return [...built, ...desk.extraSources.map((source) => ({ ...source, on: source.on !== false && !desk.sourceOff.includes(source.id) }))];
+}
+
+function allHospitals() {
+  const built = HOSPITALS.map(([name, provinceName, city, note]) => {
+    const edit = desk.hospitalEdits[name] || {};
+    return {
+      id: name,
+      name: edit.name || name,
+      province: edit.province || provinceName,
+      city: edit.city ?? city,
+      site: edit.site || "",
+      note: edit.note ?? note,
+      mine: false,
+    };
+  }).filter((hospital) => !desk.hospitalGone.includes(hospital.id));
+  return [...built, ...desk.extraHospitals];
+}
+
+function saveSource(source, patch) {
+  if (source.mine) desk.extraSources = desk.extraSources.map((item) => (item.id === source.id ? { ...item, ...patch } : item));
+  else desk.sourceEdits[source.id] = { ...(desk.sourceEdits[source.id] || {}), ...patch };
+  saveDesk();
+}
+
+function saveHospital(hospital, patch) {
+  if (hospital.mine) desk.extraHospitals = desk.extraHospitals.map((item) => (item.id === hospital.id ? { ...item, ...patch } : item));
+  else desk.hospitalEdits[hospital.id] = { ...(desk.hospitalEdits[hospital.id] || {}), ...patch };
+  saveDesk();
+}
+
+function sourceCount(source, totals) {
+  if (source.layer === "国家与跨省") return totals.all;
+  const hit = PLACES.find((name) => source.region === name || String(source.region).startsWith(name));
+  return hit ? totals.counts[hit] || 0 : 0;
+}
 
 const nav = document.querySelector("#nav");
 const boot = document.querySelector("#boot");
@@ -137,6 +217,12 @@ function actionOf(item) {
 
 function chances() {
   return notices.filter((item) => item.chance);
+}
+
+function placeCounts() {
+  const counts = Object.fromEntries(PLACES.map((name) => [name, 0]));
+  for (const item of chances()) if (counts[item.province] != null) counts[item.province] += 1;
+  return { all: chances().length, counts };
 }
 
 function heatOf(title) {
@@ -220,7 +306,8 @@ function renderMap() {
     path.setAttribute("class", on ? "prov is-on" : province === "all" ? "prov" : "prov dim");
     path.addEventListener("click", () => selectPlace(name));
     svg.append(path);
-    const button = el("button", on ? "station on" : "station", name);
+    const count = placeCounts().counts[name] || 0;
+    const button = el("button", on ? "station on" : count ? "station" : "station quiet", `${name} ${count}`);
     button.type = "button";
     button.dataset.place = name;
     button.style.setProperty("--x", `${shape.x}%`);
@@ -233,7 +320,7 @@ function renderMap() {
 }
 
 function selectPlace(name) {
-  province = province === name ? "all" : name;
+  province = name === "all" || province === name ? "all" : name;
   renderDesk();
   const jump = document.querySelector("#jump");
   const today = document.querySelector("#today");
@@ -259,6 +346,22 @@ function renderDesk() {
   const root = document.querySelector("#view-desk");
   root.replaceChildren();
   root.append(renderMap());
+  const totals = placeCounts();
+  const tally = el("div", "tally");
+  const nation = el("button", province === "all" ? "on" : "", "");
+  nation.type = "button";
+  nation.append("全国", el("b", "num", String(totals.all)));
+  nation.addEventListener("click", () => selectPlace("all"));
+  tally.append(nation);
+  for (const name of PLACES) {
+    const n = totals.counts[name] || 0;
+    const button = el("button", province === name ? "on" : n ? "" : "zero", "");
+    button.type = "button";
+    button.append(name, el("b", "num", String(n)));
+    button.addEventListener("click", () => selectPlace(name));
+    tally.append(button);
+  }
+  root.append(tally);
   const where = province === "all" ? "全部省份" : province;
   const jump = el("p", "jump", `${where} · 列表已更新 · 今天 ${open.length} 条${heatN ? `，二次或废标 ${heatN} 条` : ""}`);
   jump.id = "jump";
@@ -366,7 +469,7 @@ function renderLeads() {
     stage = id;
     renderLeads();
   }));
-  filters.append(chips([["all", "全部"], ...PLACES.map((name) => [name, name])], province, (id) => {
+  filters.append(chips([["all", `全国 ${placeCounts().all}`], ...PLACES.map((name) => [name, `${name} ${placeCounts().counts[name] || 0}`])], province, (id) => {
     province = id;
     renderLeads();
     if (view === "desk") renderDesk();
@@ -433,48 +536,240 @@ function chips(items, current, onPick, multi) {
 
 function renderSources() {
   const root = document.querySelector("#view-sources");
-  root.replaceChildren(el("h2", "page-title", "信源"), el("p", "note", "第一层是省级平台。省站从境外打不开的，用全国公共资源交易平台补。医院官网只补抓已经值得跟的目标。"));
+  root.replaceChildren(el("h2", "page-title", "信源"), el("p", "note", "可以暂停、修改、加一条。改动记在这台浏览器。夜间抓取仍走内置的全国平台，不会因为你在这里改了网址就换入口。"));
+  const totals = placeCounts();
+  root.append(sourceForm());
   for (const group of ["省级聚合", "国家与跨省", "医院补抓"]) {
+    const rows = allSources().filter((source) => source.layer === group);
+    if (!rows.length) continue;
     root.append(el("h3", "kicker", group));
     const grid = el("div", "grid two");
-    for (const [layer, name, region, url, note] of SOURCES.filter((row) => row[0] === group)) {
+    for (const source of rows) {
       const card = el("article", "source");
-      card.append(el("h3", "", name), el("p", "meta", region), el("p", "action", note));
-      if (url) {
+      const head = el("div", "row");
+      head.append(el("h3", "", source.name));
+      const pause = el("button", source.on ? "btn ink" : "btn line", source.on ? "监测中" : "已暂停");
+      pause.type = "button";
+      pause.addEventListener("click", () => {
+        desk.sourceOff = source.on ? [...desk.sourceOff, source.id] : desk.sourceOff.filter((id) => id !== source.id);
+        saveDesk();
+        renderSources();
+      });
+      head.append(pause);
+      card.append(head, el("p", "meta", `${source.region} · 机会 ${sourceCount(source, totals)}`));
+      const note = el("textarea", "field");
+      note.value = source.note;
+      note.rows = 2;
+      note.addEventListener("change", () => saveSource(source, { note: note.value }));
+      card.append(note);
+      const url = el("input", "field");
+      url.value = source.url;
+      url.placeholder = "网址";
+      url.addEventListener("change", () => saveSource(source, { url: url.value.trim() }));
+      card.append(url);
+      const actions = el("div", "row");
+      if (source.url) {
         const link = el("a", "", "打开站点");
-        link.href = url;
+        link.href = source.url;
         link.target = "_blank";
         link.rel = "noreferrer";
-        card.append(link);
+        actions.append(link);
       }
+      const remove = el("button", "btn ghost", "移出");
+      remove.type = "button";
+      remove.addEventListener("click", () => {
+        if (source.mine) desk.extraSources = desk.extraSources.filter((item) => item.id !== source.id);
+        else desk.sourceGone = [...desk.sourceGone, source.id];
+        saveDesk();
+        renderSources();
+      });
+      actions.append(remove);
+      card.append(actions);
       grid.append(card);
     }
     root.append(grid);
   }
 }
 
+function sourceForm() {
+  const form = el("form", "filters");
+  form.append(el("h3", "serif", "加一个信源"));
+  const name = el("input", "field");
+  name.placeholder = "名称，例如渭南公共资源交易中心";
+  name.required = true;
+  const url = el("input", "field");
+  url.placeholder = "https://";
+  const region = el("input", "field");
+  region.placeholder = "地区";
+  region.value = "陕西";
+  const layer = document.createElement("select");
+  layer.className = "field";
+  for (const [id, label] of [["省级聚合", "省级聚合"], ["国家与跨省", "国家与跨省"], ["医院补抓", "医院补抓"]]) {
+    const option = el("option", "", label);
+    option.value = id;
+    layer.append(option);
+  }
+  const submit = el("button", "btn ink", "加入");
+  submit.type = "submit";
+  form.append(name, url, region, layer, submit);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!name.value.trim()) return;
+    desk.extraSources.push({ id: uid(), layer: layer.value, name: name.value.trim(), region: region.value.trim() || "未填", url: url.value.trim(), note: "你加的信源。", on: true, mine: true });
+    saveDesk();
+    renderSources();
+  });
+  return form;
+}
+
 function renderWords() {
   const root = document.querySelector("#view-words");
-  root.replaceChildren(el("h2", "page-title", "词库"), el("p", "note", "用产品词，不用「信息化」这种大词当主力。右边的数字是这次巡检里标题命中的条数。"));
-  for (const [pack, words] of WORDS) {
+  root.replaceChildren(el("h2", "page-title", "词库"), el("p", "note", "点词可以停用或启用。自加的词可以改字、可以删。数字是当前公告标题里命中的条数。停用只影响这台浏览器。"));
+  for (const pack of [...new Set(allWords().map((word) => word.pack))]) {
     root.append(el("h3", "kicker", pack));
     const box = el("div", "chips");
-    for (const word of words) {
-      const n = notices.filter((item) => item.title.toLowerCase().includes(word.toLowerCase())).length;
-      box.append(el("span", "chip on", `${word}  ${n}`));
+    for (const word of allWords().filter((item) => item.pack === pack)) {
+      const n = notices.filter((item) => item.title.toLowerCase().includes(word.text.toLowerCase())).length;
+      const button = el("button", word.on ? "chip on" : "chip", `${word.on ? "" : "已停 "}${word.text}  ${n}`);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        if (word.mine) {
+          word.on = !word.on;
+          desk.extraWords = desk.extraWords.map((item) => (item.id === word.id ? word : item));
+        } else desk.wordOff = word.on ? [...desk.wordOff, word.id] : desk.wordOff.filter((id) => id !== word.id);
+        saveDesk();
+        renderWords();
+      });
+      box.append(button);
+      if (word.mine) {
+        const edit = el("button", "chip", "改");
+        edit.type = "button";
+        edit.addEventListener("click", () => {
+          const next = window.prompt("改这个词", word.text);
+          if (!next || !next.trim()) return;
+          word.text = next.trim();
+          desk.extraWords = desk.extraWords.map((item) => (item.id === word.id ? word : item));
+          saveDesk();
+          renderWords();
+        });
+        const remove = el("button", "chip", "删");
+        remove.type = "button";
+        remove.addEventListener("click", () => {
+          desk.extraWords = desk.extraWords.filter((item) => item.id !== word.id);
+          saveDesk();
+          renderWords();
+        });
+        box.append(edit, remove);
+      }
     }
     root.append(box);
   }
+  const form = el("form", "filters");
+  const text = el("input", "field");
+  text.placeholder = "例如：城市医疗集团";
+  text.required = true;
+  const pack = el("input", "field");
+  pack.placeholder = "分组";
+  pack.value = "自定";
+  const exclude = el("label", "check");
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  exclude.append(box, "排除");
+  const submit = el("button", "btn ink", "加词");
+  submit.type = "submit";
+  form.append(text, pack, exclude, submit);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = text.value.trim();
+    if (!value) return;
+    desk.extraWords.push({ id: uid(), pack: pack.value.trim() || "自定", text: value, exclude: box.checked, on: true, mine: true });
+    saveDesk();
+    renderWords();
+  });
+  root.append(form);
 }
 
 function renderHospitals() {
   const root = document.querySelector("#view-hospitals");
-  root.replaceChildren(el("h2", "page-title", "目标医院"), el("p", "note", "只放已经值得跟的医院。不要把西北每一家医院都加进来。"));
-  for (const [name, provinceName, city, note] of HOSPITALS) {
+  root.replaceChildren(el("h2", "page-title", "目标医院"), el("p", "note", "可以改名称、城市、官网和备注，也可以移出。改动记在这台浏览器。"));
+  const adopt = el("button", "btn ink", "从线索收录采购人");
+  adopt.type = "button";
+  adopt.addEventListener("click", () => {
+    const have = new Set(allHospitals().map((item) => item.name));
+    let added = 0;
+    for (const item of chances()) {
+      const name = item.buyer || "";
+      if (!/医院|卫生院|医共体/.test(name) || have.has(name)) continue;
+      have.add(name);
+      desk.extraHospitals.push({ id: uid(), name, province: item.province || "陕西", city: item.region || "", site: "", note: "从线索里的采购人收进来。", mine: true });
+      added += 1;
+    }
+    saveDesk();
+    renderHospitals();
+    adopt.replaceWith(el("p", "note", added ? `新收了 ${added} 家` : "采购人都已经在名单里"));
+  });
+  root.append(adopt);
+  for (const hospital of allHospitals()) {
     const article = el("article", "hospital");
-    article.append(el("h3", "", name), el("p", "meta", `${provinceName} · ${city}`), el("p", "action", note));
+    const name = el("input", "field");
+    name.value = hospital.name;
+    const place = el("input", "field");
+    place.value = `${hospital.province} ${hospital.city}`.trim();
+    const site = el("input", "field");
+    site.value = hospital.site;
+    site.placeholder = "官网，可空";
+    const note = el("input", "field");
+    note.value = hospital.note;
+    const save = el("button", "btn line", "保存修改");
+    save.type = "button";
+    save.addEventListener("click", () => {
+      const [provinceName, ...rest] = place.value.trim().split(/\s+/);
+      saveHospital(hospital, { name: name.value.trim() || hospital.name, province: provinceName || hospital.province, city: rest.join(""), site: site.value.trim(), note: note.value.trim() });
+      renderHospitals();
+    });
+    const remove = el("button", "btn ghost", "移出");
+    remove.type = "button";
+    remove.addEventListener("click", () => {
+      if (hospital.mine) desk.extraHospitals = desk.extraHospitals.filter((item) => item.id !== hospital.id);
+      else desk.hospitalGone = [...desk.hospitalGone, hospital.id];
+      saveDesk();
+      renderHospitals();
+    });
+    article.append(name, place, site, note, el("div", "row"));
+    article.lastChild.append(save, remove);
+    if (hospital.site) {
+      const link = el("a", "", "医院官网");
+      link.href = hospital.site;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      article.append(link);
+    }
     root.append(article);
   }
+  const form = el("form", "filters");
+  form.append(el("h3", "serif", "加一家医院"));
+  const name = el("input", "field");
+  name.placeholder = "医院全称";
+  name.required = true;
+  const place = el("input", "field");
+  place.placeholder = "省份 城市";
+  place.value = "陕西";
+  const site = el("input", "field");
+  site.placeholder = "官网，可空";
+  const note = el("input", "field");
+  note.placeholder = "为什么盯这家";
+  const submit = el("button", "btn ink", "加入名单");
+  submit.type = "submit";
+  form.append(name, place, site, note, submit);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!name.value.trim()) return;
+    const [provinceName, ...rest] = place.value.trim().split(/\s+/);
+    desk.extraHospitals.push({ id: uid(), name: name.value.trim(), province: provinceName || "陕西", city: rest.join(""), site: site.value.trim(), note: note.value.trim() || "手工加入。", mine: true });
+    saveDesk();
+    renderHospitals();
+  });
+  root.append(form);
 }
 
 function renderQual() {

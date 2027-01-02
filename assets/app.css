@@ -81,7 +81,15 @@ h1 { margin: 0; font-size: 1.875rem; font-weight: 600; }
   color: var(--ink);
 }
 .station.on { background: #ffffff; color: #111111; border-radius: 999px; box-shadow: 0 0 0 1px #111111; }
-.jump { margin: 0 0 16px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.station.quiet { color: #9a9a9a; }
+.tally { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.tally button { border: 1px solid var(--line); background: var(--surface); min-height: 34px; padding: 0 8px; font-size: 13px; }
+.tally button b { margin-left: 6px; font-weight: 600; }
+.tally button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.tally button.zero b { color: #9a9a9a; }
+.tally button.on b { color: var(--surface); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.source textarea.field, .hospital .field, .filters .field { width: 100%; margin-top: 8px; }
 .jump.flash, #today.flash { animation: wash 0.8s ease; }
 .lead.heat { background: #fafafa; box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px; }
 .lead.heat-strong { background: #f7ecea; }
