@@ -1,3 +1,5 @@
+import { MAP } from "./map.js";
+
 const NAV = [
   ["desk", "台面"],
   ["leads", "线索"],
@@ -118,6 +120,23 @@ function chances() {
   return notices.filter((item) => item.chance);
 }
 
+function heatOf(title) {
+  const text = String(title || "");
+  const round = /二次|三次|四次|五次|第\s*[2-9]\s*次|再次招标|重新招标|重新采购/.test(text);
+  const failed = /废标|流标/.test(text);
+  const many = /三次|四次|五次|第\s*[3-9]\s*次|多次/.test(text) || (round && failed);
+  if (many) return { level: 2, label: "多次未成" };
+  if (failed) return { level: 2, label: "废标后再来" };
+  if (round) return { level: 1, label: "二次招标" };
+  return { level: 0, label: "" };
+}
+
+function heatStamp(title) {
+  const heat = heatOf(title);
+  if (!heat.level) return null;
+  return el("span", heat.level > 1 ? "stamp hot strong" : "stamp hot", heat.label);
+}
+
 function stamp(stageId) {
   const [label, hot] = STAGE[stageId] || [stageId, false];
   return el("span", hot ? "stamp hot" : "stamp", label);
@@ -132,12 +151,18 @@ function show(name) {
 }
 
 function leadArticle(item, today, quiet) {
+  const heat = heatOf(item.title);
   const article = el("article", quiet ? "lead quiet" : "lead");
+  if (heat.level) article.classList.add(heat.level > 1 ? "heat heat-strong" : "heat");
   const top = el("div", "row");
   top.append(stamp(item.stage), el("span", "meta", [item.province, item.region].filter(Boolean).join(" · ")));
+  const mark = heatStamp(item.title);
+  if (mark) top.append(mark);
   article.append(top, el("h3", "", item.title));
   article.append(el("p", "meta", `${item.buyer || item.source || "采购人未写"} · ${money(item)} · ${whenText(item, today)}`));
   if (item.contact) article.append(el("p", "phone", item.contact));
+  if (heat.level > 1) article.append(el("p", "action", "做过、没成。需求多半还在，先看上次为什么废，再决定跟不跟。"));
+  else if (heat.level) article.append(el("p", "action", "二次招标。第一次多半流了或改过需求，对照上一轮再联系。"));
   article.append(el("p", "action", actionOf(item)));
   article.append(el("p", "reason", item.reason || ""));
   const button = el("button", quiet ? "btn line" : "btn ink", "处理这条");
@@ -151,19 +176,73 @@ function leadArticle(item, today, quiet) {
   return article;
 }
 
+function byHeat(a, b) {
+  const delta = heatOf(b.item.title).level - heatOf(a.item.title).level;
+  if (delta) return delta;
+  return RANK[b.item.stage] - RANK[a.item.stage] || (a.item.published < b.item.published ? 1 : -1);
+}
+
+function renderMap() {
+  const wrap = el("div", "instrument");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 640 460");
+  svg.setAttribute("class", "land");
+  const country = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  country.setAttribute("d", MAP.land);
+  country.setAttribute("class", "country");
+  svg.append(country);
+  wrap.append(svg);
+  for (const [name, shape] of Object.entries(MAP.provinces)) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", shape.d);
+    path.dataset.place = name;
+    const on = province === name;
+    path.setAttribute("class", on ? "prov is-on" : province === "all" ? "prov" : "prov dim");
+    path.addEventListener("click", () => selectPlace(name));
+    svg.append(path);
+    const button = el("button", on ? "station on" : "station", name);
+    button.type = "button";
+    button.dataset.place = name;
+    button.style.setProperty("--x", `${shape.x}%`);
+    button.style.setProperty("--y", `${shape.y}%`);
+    button.setAttribute("aria-pressed", on ? "true" : "false");
+    button.addEventListener("click", () => selectPlace(name));
+    wrap.append(button);
+  }
+  return wrap;
+}
+
+function selectPlace(name) {
+  province = province === name ? "all" : name;
+  renderDesk();
+  const jump = document.querySelector("#jump");
+  const today = document.querySelector("#today");
+  jump?.classList.add("flash");
+  today?.classList.add("flash");
+  if (view === "leads") renderLeads();
+}
+
 function renderDesk() {
   const today = todayISO();
-  const rows = chances().map((item) => ({ item, win: windowOf(item, today) }));
-  const open = rows.filter((row) => row.win === "open").sort((a, b) => RANK[b.item.stage] - RANK[a.item.stage] || (a.item.published < b.item.published ? 1 : -1));
-  const unknown = rows.filter((row) => row.win === "unknown");
-  const closed = rows.filter((row) => row.win === "closed");
+  const rows = chances()
+    .filter((item) => province === "all" || item.province === province)
+    .map((item) => ({ item, win: windowOf(item, today) }));
+  const open = rows.filter((row) => row.win === "open").sort(byHeat);
+  const unknown = rows.filter((row) => row.win === "unknown").sort(byHeat);
+  const closed = rows.filter((row) => row.win === "closed").sort(byHeat);
   const early = open.filter((row) => row.item.stage === "intent" || row.item.stage === "preview").length;
   const soon = open.filter((row) => {
     const day = String(row.item.deadline || "").slice(0, 10);
     return day >= today && day <= addDays(today, 5);
   }).length;
+  const heatN = rows.filter((row) => heatOf(row.item.title).level).length;
   const root = document.querySelector("#view-desk");
   root.replaceChildren();
+  root.append(renderMap());
+  const where = province === "all" ? "全部省份" : province;
+  const jump = el("p", "jump", `${where} · 列表已更新 · 今天 ${open.length} 条${heatN ? `，二次或废标 ${heatN} 条` : ""}`);
+  jump.id = "jump";
+  root.append(jump);
   const grid = el("div", "desk");
   const main = el("div");
   const stats = el("div", "stats");
@@ -179,9 +258,10 @@ function renderDesk() {
   }
   main.append(stats);
   const now = el("section");
-  now.append(el("h2", "section-title", "今天先处理"), el("p", "note", "排序按阶段，不按金额。意向和预告压在正式招标前面。"));
+  now.id = "today";
+  now.append(el("h2", "section-title", "今天先处理"), el("p", "note", province === "all" ? "二次招标和废标后再来的用底色标出，排在前面。" : `现在只看${province}。再点一次地图取消。`));
   const list = el("div");
-  if (!open.length) list.append(el("p", "note", "眼下没有还开着的命中线索。"));
+  if (!open.length) list.append(el("p", "note", province === "all" ? "眼下没有还开着的命中线索。" : `${province}眼下没有还开着的命中线索。`));
   else for (const row of open) list.append(leadArticle(row.item, today));
   now.append(list);
   main.append(now);
@@ -251,7 +331,7 @@ function renderLeads() {
     .filter((item) => (province === "all" ? true : item.province === province))
     .filter((item) => (onlyOpen ? windowOf(item, today) !== "closed" : true))
     .filter((item) => !query || `${item.title}${item.buyer}${item.region}${item.contact || ""}`.includes(query))
-    .sort((a, b) => RANK[b.stage] - RANK[a.stage] || (a.published < b.published ? 1 : -1));
+    .sort((a, b) => heatOf(b.title).level - heatOf(a.title).level || RANK[b.stage] - RANK[a.stage] || (a.published < b.published ? 1 : -1));
   root.replaceChildren();
   const filters = el("div", "filters");
   const input = el("input", "field");
@@ -269,6 +349,7 @@ function renderLeads() {
   filters.append(chips([["all", "全部"], ...PLACES.map((name) => [name, name])], province, (id) => {
     province = id;
     renderLeads();
+    if (view === "desk") renderDesk();
   }));
   filters.append(chips([["open", "还来得及跟"], ["noise", "看降噪"]], onlyOpen ? "open" : showNoise ? "noise" : "", (id) => {
     if (id === "open") onlyOpen = !onlyOpen;
@@ -284,6 +365,8 @@ function renderLeads() {
     button.type = "button";
     const top = el("div", "row");
     top.append(stamp(item.stage));
+    const mark = heatStamp(item.title);
+    if (mark) top.append(mark);
     button.append(top, el("strong", "serif", item.title), el("div", "meta", `${item.province || ""} · ${item.buyer || "采购人未写"} · ${money(item)}`));
     button.addEventListener("click", () => {
       selected = item.id;
