@@ -365,12 +365,12 @@ const sources = [
 const nationalChances = national.items.filter((item) => item.chance).length;
 const meta = {
   scrapedAt: new Date().toISOString(),
-  province: "西北五省",
+  province: "西北五省和邻省",
   from,
   to,
   notices: notices.length,
   chances: notices.filter((item) => item.chance).length,
-  lead: `陕西政府采购网仍是 ${from} 至 ${to} 的全量意向、公示、采购公告和更正。甘肃、青海、宁夏、新疆的省站从境外打不开，外省走全国公共资源交易平台的省平台搜索：近一月、政府采购、采购/资审公告，关键词是医共体、HRP、运营管理、多院区、县域、数据平台。这次全国平台写入 ${added} 条，其中算机会的 ${nationalChances} 条。这个平台没有单独的采购意向栏目。`,
+  lead: `陕西政府采购网仍是 ${from} 至 ${to} 的全量意向、公示、采购公告和更正。甘肃、青海、宁夏、新疆，以及河南、河北、山西、湖北、重庆、四川、内蒙古，省站从境外打不开，改走全国公共资源交易平台的省平台搜索：近一月、政府采购、采购/资审公告，关键词是医共体、HRP、运营管理、多院区、县域、数据平台。这次全国平台写入 ${added} 条，其中算机会的 ${nationalChances} 条。这个平台没有单独的采购意向栏目。`,
   feeds,
   sources,
 };

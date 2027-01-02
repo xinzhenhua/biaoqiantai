@@ -29,6 +29,13 @@ const SOURCES = [
   ["省级聚合", "青海政府采购网", "青海", "http://www.ccgp-qinghai.gov.cn/", "省站从境外打不开。近一月关键词命中里，没有能看出是信息化的标题。"],
   ["省级聚合", "宁夏政府采购网", "宁夏", "http://www.ccgp-ningxia.gov.cn/", "省站打不开，全国平台近一月、近三月的采购公告也是空的。"],
   ["省级聚合", "新疆政府采购网", "新疆", "http://www.ccgp-xinjiang.gov.cn/", "省站打不开。全国平台能搜到医共体信息化、中心药房和互联互通。"],
+  ["省级聚合", "河南省政府采购网", "河南", "http://www.ccgp-henan.gov.cn/", "意向在首页「采购意向」。省站从境外打不开，公告从全国平台按省补。"],
+  ["省级聚合", "河北省政府采购网", "河北", "http://www.ccgp-hebei.gov.cn/", "路径是政府采购意向。省站从境外打不开，公告从全国平台按省补。"],
+  ["省级聚合", "山西省政府采购网", "山西", "http://www.ccgp-shanxi.gov.cn/", "意向公开在省网栏目。省站从境外打不开，公告从全国平台按省补。"],
+  ["省级聚合", "湖北省政府采购网", "湖北", "http://www.ccgp-hubei.gov.cn/", "路径是采购意向公告，分省级和市县。省站从境外打不开，公告从全国平台按省补。"],
+  ["省级聚合", "重庆市政府采购网", "重庆", "http://www.ccgp-chongqing.gov.cn/", "首页「意向公开」，按区县。省站从境外打不开，公告从全国平台按省补。"],
+  ["省级聚合", "四川政府采购网", "四川", "http://www.ccgp-sichuan.gov.cn/", "公示信息里的采购意向公开。省站从境外打不开，公告从全国平台按省补。"],
+  ["省级聚合", "内蒙古自治区政府采购网", "内蒙古", "https://www.ccgp-neimenggu.gov.cn/", "意向在政府采购云。省站从境外打不开，公告从全国平台按省补。"],
   ["国家与跨省", "全国公共资源交易平台", "西北五省", "https://www.ggzy.gov.cn/deal/dealList.html", "外省采购公告走这里的省平台搜索，不直接撞被拦的省站首页。"],
   ["医院补抓", "目标医院官网", "补抓", "", "调研和方案征集经常只发在医院官网，省级平台没有。"],
 ];
@@ -55,6 +62,7 @@ const HOSPITALS = [
   ["安康市中医医院", "陕西", "安康", "HIS、EMR、集成平台维保。"],
 ];
 
+const PLACES = ["陕西", "甘肃", "青海", "宁夏", "新疆", "河南", "河北", "山西", "湖北", "重庆", "四川", "内蒙古"];
 const RANK = { intent: 4, preview: 3, tender: 2, correction: 1 };
 let view = "desk";
 let notices = [];
@@ -199,7 +207,7 @@ function renderDesk() {
   const steps = document.createElement("ol");
   for (const text of [
     "不扫西北所有医院官网。省级采购网和交易平台是基本盘。",
-    "甘肃、青海、宁夏、新疆的省站从境外打不开，外省走全国公共资源交易平台。",
+    "甘肃、青海、宁夏、新疆，以及河南、河北、山西、湖北、重庆、四川、内蒙古，省站从境外打不开，走全国公共资源交易平台。",
     "顺序固定：采购意向，招标预告，正式招标。更正不是新项目。",
     "设备、耗材、物业、维保默认拿掉。",
     "约信息科、交方案、办 CA，页面不会替你做。",
@@ -258,7 +266,7 @@ function renderLeads() {
     stage = id;
     renderLeads();
   }));
-  filters.append(chips([["all", "五省"], ...["陕西", "甘肃", "青海", "宁夏", "新疆"].map((name) => [name, name])], province, (id) => {
+  filters.append(chips([["all", "全部"], ...PLACES.map((name) => [name, name])], province, (id) => {
     province = id;
     renderLeads();
   }));

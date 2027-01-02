@@ -8,6 +8,13 @@ const PROVINCES = [
   ["630000", "青海"],
   ["640000", "宁夏"],
   ["650000", "新疆"],
+  ["410000", "河南"],
+  ["130000", "河北"],
+  ["140000", "山西"],
+  ["420000", "湖北"],
+  ["500000", "重庆"],
+  ["510000", "四川"],
+  ["150000", "内蒙古"],
 ];
 
 function sleep(ms) {
@@ -59,12 +66,13 @@ function toNotice(rec) {
   };
 }
 
-export async function pullNational(curlPost) {
+export async function pullNational(curlPost, names = null) {
+  const selected = names ? PROVINCES.filter((row) => names.includes(row[1])) : PROVINCES;
   const seen = new Map();
   const stats = [];
   let stopped = "";
 
-  for (const [code, name] of PROVINCES) {
+  for (const [code, name] of selected) {
     const stat = {
       name: `全国平台·${name}`,
       url: `https://www.ggzy.gov.cn/deal/dealList.html?DEAL_TIME=04&DEAL_CLASSIFY=02&DEAL_STAGE=0201&DEAL_PROVINCE=${code}`,
@@ -147,7 +155,7 @@ export async function pullNational(curlPost) {
 
   if (stopped) {
     const done = new Set(stats.map((stat) => stat.name));
-    for (const [code, name] of PROVINCES) {
+    for (const [code, name] of selected) {
       const label = `全国平台·${name}`;
       if (done.has(label)) continue;
       stats.push({
