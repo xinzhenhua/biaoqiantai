@@ -1,4 +1,4 @@
-import { MAP } from "./map.js?v=20270102h";
+import { MAP } from "./map.js?v=20270102i";
 
 const NAV = [
   ["desk", "台面"],
@@ -246,9 +246,10 @@ function searchHits() {
 
 function placeCounts() {
   const counts = Object.fromEntries(PLACES.map((name) => [name, 0]));
-  const rows = onlyChance || !query ? chances() : notices.filter((item) => hay(item).includes(query));
-  for (const item of rows) if (counts[item.province] != null) counts[item.province] += 1;
-  return { all: rows.length, counts };
+  const stock = Object.fromEntries(PLACES.map((name) => [name, 0]));
+  for (const item of notices) if (stock[item.province] != null) stock[item.province] += 1;
+  for (const item of chances()) if (counts[item.province] != null) counts[item.province] += 1;
+  return { all: chances().length, notices: notices.length, counts, stock };
 }
 
 function searchNote() {
@@ -366,7 +367,9 @@ function renderMap() {
     path.addEventListener("click", () => selectPlace(name));
     svg.append(path);
     const count = placeCounts().counts[name] || 0;
-    const button = el("button", on ? "station on" : count ? "station" : "station quiet", `${name} ${count}`);
+    const stock = placeCounts().stock[name] || 0;
+    const button = el("button", on ? "station on" : stock ? "station" : "station quiet", `${name} ${stock}`);
+    button.title = `库里 ${stock} 条公告，其中机会 ${count} 条`;
     button.type = "button";
     button.dataset.place = name;
     button.style.setProperty("--x", `${shape.x}%`);
@@ -425,18 +428,22 @@ function renderDesk() {
   const tally = el("div", "tally");
   const nation = el("button", province === "all" ? "on" : "", "");
   nation.type = "button";
-  nation.append("全国", el("b", "num", String(totals.all)));
+  nation.append("公告", el("b", "num", String(totals.notices)), "机会", el("b", "num", String(totals.all)));
+  nation.title = "库里的公告条数，不是全国所有行业的全量。机会是其中医院信息化那一部分。";
   nation.addEventListener("click", () => selectPlace("all"));
   tally.append(nation);
   for (const name of PLACES) {
-    const n = totals.counts[name] || 0;
-    const button = el("button", province === name ? "on" : n ? "" : "zero", "");
+    const stock = totals.stock[name] || 0;
+    const chance = totals.counts[name] || 0;
+    const button = el("button", province === name ? "on" : stock ? "" : "zero", "");
     button.type = "button";
-    button.append(name, el("b", "num", String(n)));
+    button.title = `库里 ${stock} 条，机会 ${chance} 条`;
+    button.append(name, el("b", "num", String(stock)));
     button.addEventListener("click", () => selectPlace(name));
     tally.append(button);
   }
   root.append(tally);
+  root.append(el("p", "note", `按钮上的数字是库里的公告，不是全国所有行业的全量。现在库里 ${totals.notices} 条：陕西近 14 天政府采购是全量，其余省份只按关键词从全国平台搜了近一个月。其中算机会的是 ${totals.all} 条。`));
   const where = province === "all" ? "全部省份" : province;
   const jump = el("p", "jump", `${where} · 列表已更新 · 今天 ${open.length} 条${heatN ? `，二次或废标 ${heatN} 条` : ""}`);
   jump.id = "jump";
@@ -544,7 +551,8 @@ function renderLeads() {
     stage = id;
     renderLeads();
   }));
-  filters.append(chips([["all", `全国 ${placeCounts().all}`], ...PLACES.map((name) => [name, `${name} ${placeCounts().counts[name] || 0}`])], province, (id) => {
+  const totals = placeCounts();
+  filters.append(chips([["all", `公告 ${totals.notices}`], ...PLACES.map((name) => [name, `${name} ${totals.stock[name] || 0}`])], province, (id) => {
     province = id;
     renderLeads();
     if (view === "desk") renderDesk();
