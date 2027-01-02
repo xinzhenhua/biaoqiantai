@@ -1,4 +1,4 @@
-import { MAP } from "./map.js?v=20270102c";
+import { MAP } from "./map.js?v=20270102d";
 
 const NAV = [
   ["desk", "台面"],
@@ -153,7 +153,8 @@ function show(name) {
 function leadArticle(item, today, quiet) {
   const heat = heatOf(item.title);
   const article = el("article", quiet ? "lead quiet" : "lead");
-  if (heat.level) article.classList.add(heat.level > 1 ? "heat heat-strong" : "heat");
+  if (heat.level > 1) article.classList.add("heat", "heat-strong");
+  else if (heat.level) article.classList.add("heat");
   const top = el("div", "row");
   top.append(stamp(item.stage), el("span", "meta", [item.province, item.region].filter(Boolean).join(" · ")));
   const mark = heatStamp(item.title);
